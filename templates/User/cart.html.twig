@@ -1,0 +1,661 @@
+{% extends 'User/base_dashboard.html.twig' %}
+
+{% block title %}Shopping Cart - DermaVision{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<style>
+    :root {
+        --primary: #4361ee;
+        --primary-light: #4895ef;
+        --primary-dark: #3f37c9;
+        --secondary: #3a0ca3;
+        --accent: #f72585;
+        --light: #f8f9fa;
+        --light-bg: #f1f7fe;
+        --text-dark: #1a1a2e;
+        --text-light: #6c757d;
+        --success: #4cc9f0;
+        --warning: #f8961e;
+        --danger: #ef233c;
+        --border-radius: 12px;
+        --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* Cart Section */
+    .cart-section {
+        padding: 3rem 0;
+        background: var(--light-bg);
+        min-height: calc(100vh - 80px);
+    }
+
+    .cart-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        color: var(--text-dark);
+        position: relative;
+        display: inline-block;
+    }
+
+    .cart-title::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 2px;
+    }
+
+    /* Cart Container */
+    .cart-container {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        transition: var(--transition);
+        border: 1px solid rgba(67, 97, 238, 0.1);
+    }
+
+    .cart-container:hover {
+        box-shadow: 0 15px 40px rgba(67, 97, 238, 0.15);
+    }
+
+    /* Cart Table */
+    .cart-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 1rem;
+    }
+
+    .cart-table thead th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-dark);
+        border-bottom: 2px solid rgba(67, 97, 238, 0.1);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .cart-table tbody tr {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+        transition: var(--transition);
+    }
+
+    .cart-table tbody tr:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.1);
+    }
+
+    .cart-table tbody td {
+        padding: 1.25rem 1rem;
+        vertical-align: middle;
+        color: var(--text-light);
+    }
+
+    /* Product Thumbnail */
+    .product-thumbnail {
+        width: 80px;
+        height: 80px;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: var(--transition);
+    }
+
+    .product-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .product-thumbnail:hover img {
+        transform: scale(1.05);
+    }
+
+    .product-thumbnail::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.2), rgba(248, 37, 133, 0.1));
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .product-thumbnail:hover::before {
+        opacity: 1;
+    }
+
+    /* Product Info */
+    .product-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .product-category {
+        font-size: 0.8rem;
+        color: var(--text-light);
+    }
+
+    .product-price {
+        font-weight: 700;
+        color: var(--primary);
+        font-size: 1rem;
+    }
+
+    /* Quantity Control */
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        max-width: 120px;
+        background: var(--light);
+        border-radius: 8px;
+        padding: 0.25rem;
+    }
+
+    .quantity-control button {
+        width: 30px;
+        height: 30px;
+        background: white;
+        border: none;
+        border-radius: 6px;
+        color: var(--primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .quantity-control button:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .quantity-control input {
+        width: 40px;
+        text-align: center;
+        border: none;
+        font-weight: 600;
+        color: var(--text-dark);
+        background: transparent;
+    }
+
+    /* Remove Button */
+    .remove-btn {
+        background: rgba(239, 35, 60, 0.1);
+        border: none;
+        color: var(--danger);
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .remove-btn:hover {
+        background: var(--danger);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    /* Cart Summary */
+    .cart-summary {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        box-shadow: var(--box-shadow);
+        border: 1px solid rgba(67, 97, 238, 0.1);
+        position: sticky;
+        top: 20px;
+    }
+
+    .cart-summary-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--text-dark);
+        position: relative;
+        padding-bottom: 0.75rem;
+    }
+
+    .cart-summary-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 40px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 3px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(67, 97, 238, 0.1);
+        font-size: 0.95rem;
+    }
+
+    .total-row {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text-dark);
+        margin-top: 0.5rem;
+    }
+
+    /* Buttons */
+    .btn-continue {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-continue:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.2);
+    }
+
+    .btn-checkout {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: var(--transition);
+        width: 100%;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.2);
+    }
+
+    .btn-checkout:hover {
+        background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3);
+    }
+
+    /* Empty Cart */
+    .empty-cart {
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .empty-cart-icon {
+        font-size: 4rem;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        opacity: 0.8;
+    }
+
+    .empty-cart h4 {
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+    }
+
+    .empty-cart p {
+        color: var(--text-light);
+        margin-bottom: 2rem;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .cart-summary {
+            margin-top: 2rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .cart-table thead {
+            display: none;
+        }
+
+        .cart-table tbody tr {
+            display: block;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+        }
+
+        .cart-table tbody td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(67, 97, 238, 0.1);
+        }
+
+        .cart-table tbody td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-right: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .product-info {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .quantity-control {
+            margin-left: auto;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .cart-section {
+            padding: 2rem 0;
+        }
+
+        .cart-title {
+            font-size: 1.8rem;
+        }
+
+        .cart-container {
+            padding: 1.5rem;
+        }
+
+        .empty-cart {
+            padding: 2rem 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="cart-section">
+    <div class="container">
+        <h1 class="cart-title" data-aos="fade-right">Your Shopping Cart</h1>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="cart-container" data-aos="fade-up" data-aos-delay="100">
+                    {% if cart|length > 0 %}
+                        <table class="cart-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for produit in cart %}
+                                    <tr class="fade-in" style="animation-delay: {{ loop.index * 0.1 }}s">
+                                        <td data-label="Product">
+                                            <div class="product-info">
+                                                <div class="product-thumbnail">
+                                                    <img src="{{ asset('uploads/' ~ produit.image) }}" alt="{{ produit.nom }}">
+                                                </div>
+                                                <div>
+                                                    <div class="product-name">{{ produit.nom }}</div>
+                                                    <div class="product-category">Skincare</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td data-label="Price" class="product-price">{{ produit.prix }} TND</td>
+                                        <td data-label="Quantity">
+                                            <div class="quantity-control" data-id="{{ produit.id }}">
+                                                <button class="decrease" type="button">-</button>
+                                                <input type="number" class="quantity-amount" value="{{ produit.quantity }}" min="1">
+                                                <button class="increase" type="button">+</button>
+                                            </div>
+                                        </td>
+                                        <td data-label="Total" class="product-total-price" data-id="{{ produit.id }}">
+                                            {{ (produit.prix * produit.quantity) | number_format(2, '.', ',') }} TND
+                                        </td>
+                                        <td>
+                                            <button type="button" class="remove-btn remove-from-cart" data-id="{{ produit.id }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="empty-cart" data-aos="zoom-in">
+                            <div class="empty-cart-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <h4>Your cart is empty</h4>
+                            <p>Looks like you haven't added anything to your cart yet</p>
+                            <a href="{{ path('app_shop') }}" class="btn btn-checkout">
+                                <i class="fas fa-arrow-left me-2"></i> Browse Products
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if cart|length > 0 %}
+                    <a href="{{ path('app_shop') }}" class="btn btn-continue" data-aos="fade-up" data-aos-delay="200">
+                        <i class="fas fa-arrow-left me-2"></i> Continue Shopping
+                    </a>
+                {% endif %}
+            </div>
+
+            {% if cart|length > 0 %}
+                <div class="col-lg-4">
+                    <div class="cart-summary" data-aos="fade-left" data-aos-delay="150">
+                        <h4 class="cart-summary-title">Order Summary</h4>
+                        
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span class="cart-subtotal">0.00 TND</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span>Free</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tax</span>
+                            <span>0.00 TND</span>
+                        </div>
+                        <div class="summary-row total-row">
+                            <span>Total</span>
+                            <span class="cart-total">0.00 TND</span>
+                        </div>
+
+                        <button class="btn btn-checkout" onclick="window.location='{{ path('app_checkout') }}'">
+                            <i class="fas fa-credit-card me-2"></i> Proceed to Checkout
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    // Initialize animations
+    AOS.init({
+        duration: 800,
+        easing: 'ease-out-quad',
+        once: true
+    });
+
+    // Update total cart price
+    function updateTotalCartPrice() {
+        let subtotal = 0;
+        $(".product-total-price").each(function () {
+            let productTotal = parseFloat($(this).text().replace('TND', '').trim());
+            if (!isNaN(productTotal)) {
+                subtotal += productTotal;
+            }
+        });
+        
+        // Calculate tax (example: 10%)
+        const tax = subtotal * 0.1;
+        const total = subtotal + tax;
+        
+        $(".cart-subtotal").text(subtotal.toFixed(2) + " TND");
+        $(".summary-row:nth-child(3) span:last-child").text(tax.toFixed(2) + " TND");
+        $(".cart-total").text(total.toFixed(2) + " TND");
+    }
+
+    $(document).ready(function () {
+        // Remove product from cart
+        $(".remove-from-cart").click(function () {
+            let productId = $(this).data("id");
+            let row = $(this).closest("tr");
+
+            $.ajax({
+                url: "/cart/remove/" + productId,
+                type: "POST",
+                beforeSend: function() {
+                    row.css('opacity', '0.5');
+                },
+                success: function (response) {
+                    if (response.success) {
+                        row.animate({
+                            opacity: 0,
+                            height: 0,
+                            padding: 0,
+                            margin: 0
+                        }, 300, function() {
+                            $(this).remove();
+                            updateTotalCartPrice();
+                            if ($(".product-total-price").length === 0) {
+                                location.reload();
+                            }
+                        });
+                    }
+                }
+            });
+        });
+
+        // Quantity controls with animation
+        $(".increase").click(function () {
+            let container = $(this).closest('.quantity-control');
+            let input = container.find('.quantity-amount');
+            let quantity = parseInt(input.val()) + 1;
+            input.val(quantity).trigger('change');
+            
+            // Animation
+            $(this).animate({ transform: 'scale(1.2)' }, 100)
+                   .animate({ transform: 'scale(1)' }, 100);
+        });
+
+        $(".decrease").click(function () {
+            let container = $(this).closest('.quantity-control');
+            let input = container.find('.quantity-amount');
+            let quantity = Math.max(1, parseInt(input.val()) - 1);
+            input.val(quantity).trigger('change');
+            
+            // Animation
+            $(this).animate({ transform: 'scale(1.2)' }, 100)
+                   .animate({ transform: 'scale(1)' }, 100);
+        });
+
+        // Quantity change with debounce
+        let timeout;
+        $(".quantity-amount").on("change", function () {
+            clearTimeout(timeout);
+            
+            let input = $(this);
+            input.css('color', 'var(--primary)');
+            
+            timeout = setTimeout(function() {
+                let newQuantity = parseInt(input.val());
+                if (isNaN(newQuantity) || newQuantity < 1) {
+                    newQuantity = 1;
+                    input.val(newQuantity);
+                }
+                
+                let container = input.closest('.quantity-control');
+                let productId = container.data('id');
+
+                let row = input.closest("tr");
+                let unitPrice = parseFloat(row.find(".product-price").text().replace('TND', '').trim());
+                let newTotal = unitPrice * newQuantity;
+
+                // Animate total change
+                row.find(".product-total-price").css('color', 'var(--primary)')
+                    .animate({ opacity: 0.5 }, 150)
+                    .text(newTotal.toFixed(2) + " TND")
+                    .animate({ opacity: 1 }, 150, function() {
+                        $(this).css('color', 'var(--text-dark)');
+                    });
+                
+                updateTotalCartPrice();
+
+                $.ajax({
+                    url: "/cart/update/" + productId,
+                    type: "POST",
+                    data: { quantity: newQuantity },
+                    success: function(response) {
+                        if (!response.success) {
+                            alert("Failed to update quantity.");
+                        }
+                    }
+                });
+                
+                input.css('color', 'var(--text-dark)');
+            }, 500);
+        });
+
+        // Initial total update
+        updateTotalCartPrice();
+    });
+</script>
+{% endblock %}

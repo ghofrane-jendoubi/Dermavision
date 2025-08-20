@@ -1,0 +1,166 @@
+{% extends 'doctor/base.html.twig' %}
+
+{% block title %}Educational Content - DermaVision{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div class="container mx-auto p-6">
+        <!-- Header Section -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h1 class="text-4xl font-bold text-blue-900 mb-2">📚 Educational Content</h1>
+                    <p class="text-blue-600 text-lg">Manage your library of medical resources</p>
+                </div>
+                <a href="{{ path('doctor_education_add') }}" 
+                   class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-xl shadow-lg hover:from-blue-700 hover:to-blue-800 transform hover:scale-105 transition-all duration-200 flex items-center gap-2 font-semibold">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Add New Content
+                </a>
+            </div>
+        </div>
+
+        {% if contents is empty %}
+            <!-- Empty State -->
+            <div class="text-center py-16">
+                <div class="bg-white rounded-2xl shadow-xl p-12 max-w-md mx-auto border border-blue-100">
+                    <div class="text-6xl mb-4">📖</div>
+                    <h3 class="text-2xl font-bold text-blue-900 mb-2">No content available</h3>
+                    <p class="text-blue-600 mb-6">Start by adding your first educational content to enrich your medical library.</p>
+                    <a href="{{ path('doctor_education_add') }}" 
+                       class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        Add Content
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <!-- Content Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                {% for content in contents %}
+                    <div class="bg-white rounded-2xl shadow-xl border border-blue-100 overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1">
+                        <!-- Content Header -->
+                        <div class="p-6 pb-4">
+                            <div class="flex items-start justify-between mb-3">
+                                <h2 class="text-xl font-bold text-blue-900 line-clamp-2 flex-1">{{ content.title }}</h2>
+                                <span class="ml-3 px-3 py-1 text-xs font-semibold rounded-full 
+                                    {% if content.type == 'youtube' %}bg-red-100 text-red-700
+                                    {% elseif content.type == 'video' %}bg-purple-100 text-purple-700
+                                    {% elseif content.type == 'document' %}bg-green-100 text-green-700
+                                    {% else %}bg-blue-100 text-blue-700{% endif %}">
+                                    {{ content.type|capitalize }}
+                                </span>
+                            </div>
+                            
+                            <div class="flex items-center text-sm text-blue-500 mb-4">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                Added on {{ content.createdAt|date('d/m/Y') }}
+                            </div>
+
+                            {% if content.description %}
+                                <p class="text-gray-700 text-sm line-clamp-3 mb-4">{{ content.description }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Media Content -->
+                        <div class="px-6 pb-4">
+                            {% if content.type == 'youtube' %}
+                                <div class="relative rounded-lg overflow-hidden shadow-md">
+                                    <iframe width="100%" height="200" 
+                                            src="https://www.youtube.com/embed/{{ content.youtubeId }}"
+                                            frameborder="0" allowfullscreen
+                                            class="rounded-lg"></iframe>
+                                </div>
+                            {% elseif content.type == 'video' %}
+                                <div class="relative rounded-lg overflow-hidden shadow-md">
+                                    <video width="100%" height="200" controls class="rounded-lg">
+                                        <source src="{{ asset('uploads/education/' ~ content.path) }}" type="video/mp4">
+                                        <div class="bg-gray-100 p-4 text-center text-gray-600">
+                                            Your browser does not support video playback.
+                                        </div>
+                                    </video>
+                                </div>
+                            {% elseif content.type == 'document' %}
+                                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-lg border-2 border-dashed border-blue-200 text-center">
+                                    <div class="text-4xl mb-2">📄</div>
+                                    <a href="{{ asset('uploads/education/' ~ content.path) }}" target="_blank" 
+                                       class="text-blue-700 hover:text-blue-800 font-semibold flex items-center justify-center gap-2 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                        Download Document
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="px-6 pb-6">
+                            <div class="flex justify-between items-center pt-4 border-t border-blue-100">
+                                <a href="{{ path('doctor_education_edit', {id: content.id}) }}" 
+                                   class="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-blue-50 transition-all">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    Edit
+                                </a>
+                                <a href="{{ path('doctor_education_delete', {id: content.id}) }}"
+                                   class="text-red-600 hover:text-red-800 font-medium flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-red-50 transition-all"
+                                   onclick="return confirm('⚠️ Are you sure you want to delete this content?\n\nThis action cannot be undone.');">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                    Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Statistics Footer -->
+            <div class="mt-12 bg-white rounded-2xl shadow-lg border border-blue-100 p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0h6m6 0v-6a2 2 0 00-2-2h-2a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-blue-900">Medical Library</h3>
+                            <p class="text-blue-600 text-sm">{{ contents|length }} educational content(s) available</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-blue-700">{{ contents|length }}</div>
+                        <div class="text-sm text-blue-500">Resources</div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}

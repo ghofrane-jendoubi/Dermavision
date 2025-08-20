@@ -1,0 +1,438 @@
+{% extends 'User/base_dashboard.html.twig' %}
+
+{% block title %}Payment - DermaVision{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<style>
+    :root {
+        --primary: #4361ee;
+        --primary-light: #4895ef;
+        --primary-dark: #3f37c9;
+        --secondary: #3a0ca3;
+        --accent: #f72585;
+        --light: #f8f9fa;
+        --light-bg: #f1f7fe;
+        --text-dark: #1a1a2e;
+        --text-light: #6c757d;
+        --border-radius: 12px;
+        --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* Payment Section */
+    .payment-section {
+        padding: 3rem 0;
+        background: linear-gradient(135deg, var(--light-bg) 0%, var(--light) 100%);
+        min-height: calc(100vh - 80px);
+    }
+
+    .payment-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        color: var(--text-dark);
+        position: relative;
+        display: inline-block;
+    }
+
+    .payment-title::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 2px;
+    }
+
+    /* Payment Container */
+    .payment-container {
+    display: flex;
+    gap: 2rem;
+    max-width: 1100px; /* largeur maximale plus large */
+    margin: 0 auto; /* centrage horizontal */
+    padding: 1rem; /* un peu d'espace intérieur */
+}
+
+    /* Order Summary */
+    .order-summary {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        box-shadow: var(--box-shadow);
+        border: 1px solid rgba(67, 97, 238, 0.1);
+        flex: 1;
+        transition: var(--transition);
+    }
+
+    .order-summary:hover {
+        box-shadow: 0 15px 40px rgba(67, 97, 238, 0.15);
+    }
+
+    .order-summary h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--text-dark);
+        position: relative;
+        padding-bottom: 0.75rem;
+    }
+
+    .order-summary h2::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 40px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 3px;
+    }
+
+    .order-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 0.75rem;
+    }
+
+    .order-table th {
+        padding: 0.75rem 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-dark);
+        border-bottom: 1px solid rgba(67, 97, 238, 0.1);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .order-table td {
+        padding: 1rem;
+        text-align: left;
+        color: var(--text-light);
+        border-bottom: 1px solid rgba(67, 97, 238, 0.1);
+    }
+
+    .order-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .order-table .total-row {
+        border-top: 2px solid var(--primary);
+        font-weight: 700;
+        color: var(--text-dark);
+        font-size: 1.1rem;
+    }
+
+    /* Payment Info */
+    .payment-info {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        box-shadow: var(--box-shadow);
+        border: 1px solid rgba(67, 97, 238, 0.1);
+        flex: 1;
+        transition: var(--transition);
+        
+    }
+
+    .payment-info:hover {
+        box-shadow: 0 15px 40px rgba(67, 97, 238, 0.15);
+    }
+
+    .payment-info h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--text-dark);
+        position: relative;
+        padding-bottom: 0.75rem;
+    }
+
+    .payment-info h2::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 40px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 3px;
+    }
+
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 0.75rem; /* Augmenté pour plus d'espace */
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.95rem;
+    }
+
+    .required-field::after {
+        content: " *";
+        color: var(--accent);
+    }
+
+    /* Styles corrigés pour les champs de formulaire */
+    .form-control {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 16px !important;
+        border-radius: 8px;
+        border: 1px solid rgba(67, 97, 238, 0.2);
+        font-size: 1rem;
+        line-height: 1.5;
+        transition: var(--transition);
+        background: var(--light);
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+        outline: none;
+        background: white;
+        border-width: 2px;
+        padding: 11px 15px !important; /* Compense la bordure plus épaisse */
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+        padding: 12px 16px !important;
+    }
+
+    select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%234361ee' stroke='%234361ee' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 16px center !important;
+        background-size: 16px 12px !important;
+        padding-right: 40px !important;
+    }
+
+    /* Payment Button */
+    .btn-payment {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: var(--transition);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.2);
+        margin-top: 1rem;
+        cursor: pointer;
+    }
+
+    .btn-payment:hover {
+        background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        .payment-container {
+            flex-direction: column;
+        }
+
+        .order-summary {
+            margin-bottom: 2rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .payment-section {
+            padding: 2rem 0;
+        }
+
+        .payment-title {
+            font-size: 1.8rem;
+        }
+
+        .order-summary,
+        .payment-info {
+            padding: 1.5rem;
+        }
+
+        .form-control {
+            min-height: 44px;
+            padding: 10px 14px !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="payment-section">
+    <div class="container">
+        <h1 class="payment-title" data-aos="fade-right">Complete Your Payment</h1>
+        
+        <div class="payment-container">
+            <!-- Order Summary -->
+            <div class="order-summary" data-aos="fade-up" data-aos-delay="100">
+                <h2>Order Summary</h2>
+                <table class="order-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart %}
+                            <tr>
+                                <td>{{ item.nom }} <span class="text-muted">× {{ item.quantity }}</span></td>
+                                <td>{{ (item.prix * item.quantity)|number_format(2) }} TND</td>
+                            </tr>
+                        {% endfor %}
+                        <tr>
+                            <td>Subtotal</td>
+                            <td>{{ total|number_format(2) }} TND</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>Order Total</td>
+                            <td>{{ total|number_format(2) }} TND</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="payment-info" data-aos="fade-up" data-aos-delay="150">
+                <h2>Shipping Information</h2>
+                <form id="orderForm" action="{{ path('place_order') }}" method="post">
+                    <input type="hidden" name="total" value="{{ total }}">
+                    <input type="hidden" name="cart" value="{{ cart|json_encode|escape }}">
+
+                    <div class="form-group">
+                        <label for="c_email_address" class="required-field">Email Address</label>
+                        <input type="email" id="c_email_address" name="c_email_address" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="c_phone" class="required-field">Phone Number</label>
+                        <input type="tel" id="c_phone" name="c_phone" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="c_city" class="required-field">City</label>
+                        <select id="c_city" name="c_city" class="form-control" required>
+                            <option value="" disabled selected>Select your city</option>
+                            <option value="Tunis">Tunis</option>
+                            <option value="Ariana">Ariana</option>
+                            <option value="Ben Arous">Ben Arous</option>
+                            <option value="Manouba">Manouba</option>
+                            <option value="Nabeul">Nabeul</option>
+                            <option value="Zaghouan">Zaghouan</option>
+                            <option value="Bizerte">Bizerte</option>
+                            <option value="Béja">Béja</option>
+                            <option value="Jendouba">Jendouba</option>
+                            <option value="Le Kef">Le Kef</option>
+                            <option value="Siliana">Siliana</option>
+                            <option value="Kairouan">Kairouan</option>
+                            <option value="Kasserine">Kasserine</option>
+                            <option value="Sidi Bouzid">Sidi Bouzid</option>
+                            <option value="Sousse">Sousse</option>
+                            <option value="Monastir">Monastir</option>
+                            <option value="Mahdia">Mahdia</option>
+                            <option value="Sfax">Sfax</option>
+                            <option value="Gabès">Gabès</option>
+                            <option value="Médenine">Médenine</option>
+                            <option value="Tataouine">Tataouine</option>
+                            <option value="Tozeur">Tozeur</option>
+                            <option value="Kebili">Kebili</option>
+                            <option value="Djerba">Djerba</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="c_address" class="required-field">Full Address</label>
+                        <textarea id="c_address" name="c_address" class="form-control" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="c_order_notes">Order Notes (optional)</label>
+                        <textarea id="c_order_notes" name="c_order_notes" class="form-control" placeholder="Any special instructions..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-payment">
+                        <i class="fas fa-lock me-2"></i> Place Order Securely
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    // Initialize animations
+    AOS.init({
+        duration: 800,
+        easing: 'ease-out-quad',
+        once: true
+    });
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const form = this;
+        const submitButton = form.querySelector('button[type="submit"]');
+        const originalButtonText = submitButton.innerHTML;
+        
+        // Show loading state
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Processing...';
+        
+        // Add slight delay for better UX
+        setTimeout(() => {
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Add success animation before redirect
+                    submitButton.innerHTML = '<i class="fas fa-check me-2"></i> Order Placed!';
+                    submitButton.style.backgroundColor = '#4cc9f0';
+                    
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1000);
+                } else {
+                    alert(data.error || 'An error occurred while placing your order.');
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalButtonText;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while placing your order.');
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonText;
+            });
+        }, 500);
+    });
+</script>
+{% endblock %}

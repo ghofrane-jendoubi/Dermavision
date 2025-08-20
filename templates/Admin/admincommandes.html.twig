@@ -1,0 +1,211 @@
+{% extends 'Admin/base_dashboard.html.twig' %}
+
+{% block title %}All Orders - DermaVision{% endblock %}
+
+{% block stylesheets %}
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    h1 {
+        color: #0a192f;
+        font-weight: 700;
+    }
+
+    .form-label {
+        color: #0a192f;
+        font-weight: 600;
+    }
+
+    .btn-success {
+        background-color: #0a192f;
+        border-color: #0a192f;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .btn-success:hover {
+        background-color: #00c8ff;
+        border-color: #00c8ff;
+        color: #0a192f;
+    }
+
+    .btn-primary {
+        background-color: #00c8ff;
+        border: none;
+        color: #0a192f;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+    .btn-primary:hover {
+        background-color: #009dc2;
+        color: white;
+    }
+
+    .btn-secondary {
+        border-radius: 8px;
+    }
+
+    table {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    th {
+        background-color: #0a192f;
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+    td {
+        vertical-align: middle;
+    }
+
+    .badge.bg-success {
+        background-color: #00c8aa !important;
+        font-size: 0.85rem;
+        padding: 0.4em 0.7em;
+    }
+
+    .badge.bg-danger {
+        background-color: #dc3545 !important;
+        font-size: 0.85rem;
+        padding: 0.4em 0.7em;
+    }
+
+    .modal-header {
+        background-color: #0a192f;
+        color: #ffffff;
+    }
+
+    .modal-body h5 {
+        color: #0a192f;
+    }
+
+    .modal-footer {
+        border-top: none;
+    }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #f1f3f5;
+    }
+
+    .table-striped tbody tr:hover {
+        background-color: #e2e6ea;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="col-md-10 mx-auto">
+        <h1 class="text-center mb-4">All Orders List</h1>
+
+        <!-- Filter Form -->
+        <form method="get" class="row g-3 mb-4 p-3 bg-white shadow-sm rounded">
+            <div class="col-md-4">
+                <label for="date" class="form-label">Filter by Date</label>
+                <input type="date" id="date" name="date" class="form-control" value="{{ app.request.get('date') }}">
+            </div>
+
+            <div class="col-md-4">
+                <label for="min_total" class="form-label">Minimum Total</label>
+                <input type="number" id="min_total" name="min_total" step="0.01" class="form-control" value="{{ app.request.get('min_total') }}">
+            </div>
+
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-success w-100">Filter</button>
+            </div>
+        </form>
+
+        <!-- Orders Table -->
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Total (DT)</th>
+                        <th>Details</th>
+                        <th>Paid</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for commande in commandes %}
+                        <tr>
+                            <td>{{ commande.id }}</td>
+                            <td>{{ commande.date|date('d/m/Y H:i') }}</td>
+                            <td>{{ commande.total }}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modal{{ commande.id }}">
+                                    View
+                                </button>
+
+                                <!-- Modal -->
+                                <div class="modal fade" id="modal{{ commande.id }}" tabindex="-1" aria-labelledby="modalLabel{{ commande.id }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="modalLabel{{ commande.id }}">Order #{{ commande.id }}</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                {% if commande.ligneCommandes is not empty %}
+                                                    <table class="table table-striped">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Product</th>
+                                                                <th>Quantity</th>
+                                                                <th>Unit Price (DT)</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for ligne in commande.ligneCommandes %}
+                                                                <tr>
+                                                                    <td>{{ ligne.produit.nom }}</td>
+                                                                    <td>{{ ligne.quantite }}</td>
+                                                                    <td>{{ ligne.prixUnitaire }}</td>
+                                                                </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                {% else %}
+                                                    <p>No order lines.</p>
+                                                {% endif %}
+
+                                                <hr>
+                                                <h5>Customer Information</h5>
+                                                <p><strong>Email:</strong> {{ commande.email }}</p>
+                                                <p><strong>Phone:</strong> {{ commande.phone }}</p>
+                                                <p><strong>Address:</strong> {{ commande.address }}</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if commande.isPaid %}
+                                    <span class="badge bg-success">Yes</span>
+                                {% else %}
+                                    <span class="badge bg-danger">No</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No orders found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

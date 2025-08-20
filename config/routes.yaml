@@ -3,3 +3,27 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+doctor_online_visits:
+    path: /doctor/online-visits
+    controller: App\Controller\MedecinController::calendrier
+    defaults:
+        _locale: fr
+
+api_online_visits:
+    path: /api/online-visits
+    controller: App\Controller\MedecinController::getVisits
+    methods: GET
+
+api_online_visits_create:
+    path: /api/online-visits
+    controller: App\Controller\MedecinController::createVisit
+    methods: POST
+
+api_patients:
+    path: /api/patients
+    controller: App\Controller\MedecinController::getPatients
+    methods: GET
+payment_success:
+    path: /payment-success
+    controller: App\Controller\CommandeController::paymentSuccess
+    methods: GET

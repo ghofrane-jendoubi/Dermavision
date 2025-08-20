@@ -1,0 +1,585 @@
+{% extends 'Admin/base_dashboard.html.twig' %}
+
+{% block title %}
+    {{ isEditMode ? 'Edit' : 'Add' }} Product - DermaVision
+{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,700">
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    /* Page styling */
+    .page-title {
+        color: #2c3e50;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        font-size: 1.8rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .page-title i {
+        margin-right: 0.5rem;
+        font-size: 1.5rem;
+    }
+
+    /* Modern card styling */
+    .modern-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e9ecef;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .modern-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+        color: white;
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+
+    .card-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .card-title i {
+        margin-right: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* Form styling */
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        padding: 0.8rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #4a90e2;
+        box-shadow: 0 0 0 0.15rem rgba(74, 144, 226, 0.25);
+        background: white;
+    }
+
+    .form-control:hover,
+    .form-select:hover {
+        border-color: #4a90e2;
+    }
+
+    /* Input groups */
+    .input-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .input-group-text {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 1px solid #e9ecef;
+        color: #6c757d;
+        font-weight: 500;
+        border-radius: 12px 0 0 12px;
+    }
+
+    .input-group .form-control {
+        border-radius: 0 12px 12px 0;
+    }
+
+    /* Image upload area */
+    .image-upload-container {
+        background: #f8f9fa;
+        border: 2px dashed #e9ecef;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        margin-bottom: 1.5rem;
+    }
+
+    .image-upload-container:hover {
+        border-color: #4a90e2;
+        background: rgba(74, 144, 226, 0.05);
+    }
+
+    .image-upload-container.dragover {
+        border-color: #28a745;
+        background: rgba(40, 167, 69, 0.05);
+    }
+
+    .upload-placeholder {
+        color: #6c757d;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .upload-icon {
+        font-size: 3rem;
+        color: #dee2e6;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .image-upload-container:hover .upload-icon {
+        color: #4a90e2;
+    }
+
+    .image-preview {
+        max-width: 200px;
+        max-height: 200px;
+        border-radius: 12px;
+        object-fit: cover;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+    }
+
+    .upload-btn {
+        background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 0.8rem 2rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.85rem;
+    }
+
+    .upload-btn:hover {
+        background: linear-gradient(135deg, #357abd 0%, #4a90e2 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(74, 144, 226, 0.3);
+    }
+
+    /* Action buttons */
+    .btn-primary {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        min-width: 150px;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #20c997 0%, #28a745 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        min-width: 150px;
+        margin-right: 1rem;
+    }
+
+    .btn-secondary:hover {
+        background: linear-gradient(135deg, #5a6268 0%, #6c757d 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(108, 117, 125, 0.3);
+    }
+
+    /* Validation styling */
+    .is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.25) !important;
+    }
+
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-top: 0.5rem;
+        display: block;
+    }
+
+    /* Form sections */
+    .form-section {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #e9ecef;
+    }
+
+    .form-section h5 {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Stock indicator in form */
+    .stock-info {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border: 1px solid #2196f3;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    .stock-info small {
+        color: #1976d2;
+        font-weight: 500;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .btn-primary,
+        .btn-secondary {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-secondary {
+            margin-right: 0;
+        }
+    }
+
+    /* Loading state */
+    .loading {
+        position: relative;
+        pointer-events: none;
+    }
+
+    .loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 20px;
+        height: 20px;
+        margin: -10px 0 0 -10px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid #4a90e2;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <h1 class="page-title">
+        <i class="bi bi-plus-circle"></i>
+        {{ isEditMode ? 'Edit Product' : 'Add New Product' }}
+    </h1>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="modern-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="bi bi-box-seam"></i>
+                        Product Information
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ path(isEditMode ? 'edit_produit' : 'addproduit_page', {'id': product ? product.id : null}) }}"
+                          enctype="multipart/form-data" novalidate id="productForm">
+                        
+                        <!-- Basic Information Section -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-info-circle"></i> Basic Information</h5>
+                            
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Product Name</label>
+                                <input id="name" name="nom" type="text"
+                                       class="form-control {{ errors.nom is defined ? 'is-invalid' : '' }}"
+                                       value="{{ product ? product.nom : '' }}" 
+                                       placeholder="Enter product name..."
+                                       required />
+                                {% if errors.nom is defined %}
+                                    <div class="invalid-feedback">{{ errors.nom }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea id="description" name="description" rows="4"
+                                          class="form-control {{ errors.description is defined ? 'is-invalid' : '' }}"
+                                          placeholder="Describe the product benefits, ingredients, usage..."
+                                          required>{{ product ? product.description : '' }}</textarea>
+                                {% if errors.description is defined %}
+                                    <div class="invalid-feedback">{{ errors.description }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <!-- Remplacez le select des catégories par : -->
+<select id="category" name="categorie" class="form-select {{ errors.categorie is defined ? 'is-invalid' : '' }}" required>
+    <option value="">Select a Category</option>
+    {% for category in categories %}
+        <option value="{{ category }}" 
+                {% if (product and product.categorie == category) or 
+                      (old is defined and old.categorie is defined and old.categorie == category) %}
+                    selected
+                {% endif %}>
+            {{ category }}
+        </option>
+    {% endfor %}
+</select>
+                                {% if errors.categorie is defined %}
+                                    <div class="invalid-feedback">{{ errors.categorie }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Pricing & Stock Section -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-currency-exchange"></i> Pricing & Stock</h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="price" class="form-label">Price</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">DT</span>
+                                            <input id="price" name="prix" type="number" step="0.01"
+                                                   class="form-control {{ errors.prix is defined ? 'is-invalid' : '' }}"
+                                                   value="{{ product ? product.prix : '' }}" 
+                                                   placeholder="0.00"
+                                                   required />
+                                        </div>
+                                        {% if errors.prix is defined %}
+                                            <div class="invalid-feedback">{{ errors.prix }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="stock" class="form-label">Stock Quantity</label>
+                                        <input id="stock" name="stock" type="number" min="0"
+                                               class="form-control {{ errors.stock is defined ? 'is-invalid' : '' }}"
+                                               value="{{ product ? product.stock : '' }}" 
+                                               placeholder="0"
+                                               required />
+                                        {% if errors.stock is defined %}
+                                            <div class="invalid-feedback">{{ errors.stock }}</div>
+                                        {% endif %}
+                                        <div class="stock-info">
+                                            <small><i class="bi bi-info-circle"></i> Stock levels: High (>50), Medium (21-50), Low (≤20)</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image Upload Section -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-image"></i> Product Image</h5>
+                            
+                            <div class="image-upload-container" onclick="document.getElementById('fileInput').click();">
+                                {% if isEditMode and product.image %}
+                                    <img src="{{ asset('uploads/' ~ product.image) }}" alt="{{ product.nom }}" class="image-preview" id="imagePreview">
+                                    <div class="upload-placeholder">Click to change image</div>
+                                {% else %}
+                                    <i class="bi bi-cloud-upload upload-icon"></i>
+                                    <div class="upload-placeholder">Click to upload product image</div>
+                                    <small class="text-muted">Supported formats: JPG, PNG, GIF (Max: 5MB)</small>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="text-center">
+                                <input id="fileInput" type="file" name="image" style="display:none;" 
+                                       accept="image/*" onchange="previewImage(this);" />
+                                <button type="button" class="upload-btn" onclick="document.getElementById('fileInput').click();">
+                                    <i class="bi bi-upload"></i> Choose Image
+                                </button>
+                            </div>
+                            
+                            {% if errors.image is defined %}
+                                <div class="invalid-feedback text-center mt-2">{{ errors.image }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="button" class="btn btn-secondary" onclick="window.history.back();">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="bi bi-check-lg"></i> {{ isEditMode ? 'Update' : 'Add' }} Product
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    // Image preview functionality
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            const uploadContainer = document.querySelector('.image-upload-container');
+            
+            reader.onload = function(e) {
+                // Remove existing content
+                uploadContainer.innerHTML = '';
+                
+                // Create new image element
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'image-preview';
+                img.id = 'imagePreview';
+                
+                // Add image and text
+                uploadContainer.appendChild(img);
+                
+                const placeholder = document.createElement('div');
+                placeholder.className = 'upload-placeholder';
+                placeholder.textContent = 'Click to change image';
+                uploadContainer.appendChild(placeholder);
+            }
+            
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Drag and drop functionality
+    const uploadContainer = document.querySelector('.image-upload-container');
+    
+    uploadContainer.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('dragover');
+    });
+    
+    uploadContainer.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+    });
+    
+    uploadContainer.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            document.getElementById('fileInput').files = files;
+            previewImage(document.getElementById('fileInput'));
+        }
+    });
+
+    // Form submission with loading state
+    document.getElementById('productForm').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submitBtn');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+        submitBtn.disabled = true;
+        
+        // Add loading class to form
+        this.classList.add('loading');
+    });
+
+    // Real-time validation
+    document.getElementById('name').addEventListener('input', function() {
+        validateField(this, this.value.trim().length >= 2, 'Product name must be at least 2 characters long');
+    });
+
+    document.getElementById('price').addEventListener('input', function() {
+        validateField(this, this.value > 0, 'Price must be greater than 0');
+    });
+
+    document.getElementById('stock').addEventListener('input', function() {
+        validateField(this, this.value >= 0, 'Stock cannot be negative');
+        
+        // Update stock info color based on value
+        const stockInfo = this.parentElement.querySelector('.stock-info');
+        const value = parseInt(this.value);
+        
+        if (value > 50) {
+            stockInfo.style.background = 'linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%)';
+            stockInfo.style.borderColor = '#28a745';
+        } else if (value > 20) {
+            stockInfo.style.background = 'linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%)';
+            stockInfo.style.borderColor = '#ffc107';
+        } else {
+            stockInfo.style.background = 'linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%)';
+            stockInfo.style.borderColor = '#dc3545';
+        }
+    });
+
+    function validateField(field, condition, message) {
+        const feedback = field.parentElement.querySelector('.invalid-feedback') || 
+                        field.parentElement.parentElement.querySelector('.invalid-feedback');
+        
+        if (condition) {
+            field.classList.remove('is-invalid');
+            if (feedback) feedback.style.display = 'none';
+        } else {
+            field.classList.add('is-invalid');
+            if (feedback) {
+                feedback.textContent = message;
+                feedback.style.display = 'block';
+            }
+        }
+    }
+
+    // Auto-resize textarea
+    document.getElementById('description').addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+    });
+</script>
+{% endblock %}

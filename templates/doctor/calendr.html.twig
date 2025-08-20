@@ -1,0 +1,526 @@
+{% extends 'doctor/base.html.twig' %}
+
+{% block title %}Online Consultation Scheduling{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css' rel='stylesheet' />
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+         :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --gray-color: #6b7280;
+        }
+/* Ajoutez ce CSS à votre section de styles existante */
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-right: 8px;
+    flex-shrink: 0; /* Empêche le rétrécissement du carré */
+}
+
+.legend-color.confirmed {
+    background-color: #10b981 !important; /* vert */
+}
+
+.legend-color.pending {
+    background-color: #f59e0b !important; /* orange */
+}
+
+.legend-color.passed {
+    background-color: #d1d5db !important; /* gris clair */
+}
+
+.legend-color.selected {
+    background-color: rgba(59, 130, 246, 0.2) !important;
+    border: 2px dashed #3b82f6 !important;
+    box-sizing: border-box; /* Important pour que la bordure ne change pas la taille */
+}
+        /* Styles pour le calendrier */
+        #calendar {
+            min-height: 600px;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        /* Header du calendrier */
+        .fc .fc-toolbar {
+            margin-bottom: 20px;
+        }
+
+        .fc .fc-toolbar-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .fc .fc-button {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 8px 16px;
+            transition: all 0.2s;
+        }
+
+        .fc .fc-button:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .fc .fc-button-primary:disabled {
+            background: #d1d5db;
+            color: #6b7280;
+        }
+
+        /* En-têtes des jours */
+        .fc .fc-col-header-cell {
+            background: #f8fafc;
+            border: none;
+            font-weight: 600;
+            color: #374151;
+            padding: 12px 0;
+        }
+
+        /* Cellules de temps */
+        .fc .fc-timegrid-slot {
+            height: 40px;
+            border-color: #e5e7eb;
+        }
+
+        .fc .fc-timegrid-slot:hover {
+            background-color: #eff6ff;
+            cursor: pointer;
+        }
+
+        /* Labels des heures */
+        .fc .fc-timegrid-axis-cushion {
+            color: var(--gray-color);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        /* Événements (rendez-vous) */
+        .fc-event {
+            border: none !important;
+            border-radius: 6px !important;
+            font-size: 0.875rem !important;
+            font-weight: 500 !important;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .fc-event:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Rendez-vous confirmés */
+        .fc-event.confirmed {
+            background: var(--secondary-color) !important;
+            color: white !important;
+        }
+
+        /* Rendez-vous en attente */
+        .fc-event.pending {
+            background: var(--warning-color) !important;
+            color: white !important;
+        }
+
+        /* Rendez-vous passés */
+        .fc-event.past {
+            background: #d1d5db !important;
+            color: #6b7280 !important;
+            opacity: 0.6;
+        }
+
+        /* Zone de sélection */
+        .fc-highlight {
+            background: rgba(59, 130, 246, 0.1) !important;
+            border: 2px dashed var(--primary-color) !important;
+        }
+
+        /* Créneaux horaires suggérés */
+        .time-slot {
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .time-slot:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.2);
+        }
+
+        .time-slot.selected {
+            background: var(--primary-color) !important;
+            color: white !important;
+            border-color: var(--primary-color) !important;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .time-slot.occupied {
+            background: #fef2f2 !important;
+            color: var(--danger-color) !important;
+            border-color: #fecaca !important;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+/* Ajoutez ce CSS à votre section de styles existante */
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-right: 8px;
+    flex-shrink: 0; /* Empêche le rétrécissement du carré */
+}
+
+.legend-color.confirmed {
+    background-color: #10b981 !important; /* vert */
+}
+
+.legend-color.pending {
+    background-color: #f59e0b !important; /* orange */
+}
+
+.legend-color.passed {
+    background-color: #d1d5db !important; /* gris clair */
+}
+
+.legend-color.selected {
+    background-color: rgba(59, 130, 246, 0.2) !important;
+    border: 2px dashed #3b82f6 !important;
+    box-sizing: border-box; /* Important pour que la bordure ne change pas la taille */
+}
+
+
+
+        /* Messages de feedback */
+        .feedback-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .feedback-message.show {
+            transform: translateX(0);
+        }
+
+        .feedback-message.success {
+            background: var(--secondary-color);
+        }
+
+        .feedback-message.error {
+            background: var(--danger-color);
+        }
+
+        .feedback-message.warning {
+            background: var(--warning-color);
+        }
+        /* Style pour les événements passés */
+.past-event {
+    background-color: #d1d5db !important;
+    color: #6b7280 !important;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Style pour les créneaux passés */
+.fc-day-past {
+    background-color: #f3f4f6;
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="max-w-7xl mx-auto p-6">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center mr-4">
+                <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Schedule an Online Consultation</h1>
+                <p class="text-gray-600">Select an available date and time for your consultation</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Calendar Section -->
+        <div class="lg:col-span-2">
+            <!-- Legend -->
+            <div class="bg-white p-6 rounded-lg shadow mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">Legend</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div style="display: flex; align-items: center;">
+                        <div style="width: 20px; height: 20px; background-color: #10b981; border-radius: 4px; margin-right: 12px; flex-shrink: 0;"></div>
+                        <span class="text-sm">Confirmed Appointments</span>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <div style="width: 20px; height: 20px; background-color: #f59e0b; border-radius: 4px; margin-right: 12px; flex-shrink: 0;"></div>
+                        <span class="text-sm">Pending</span>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <div style="width: 20px; height: 20px; background-color: #d1d5db; border-radius: 4px; margin-right: 12px; flex-shrink: 0;"></div>
+                        <span class="text-sm">Past</span>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <div style="width: 20px; height: 20px; background-color: rgba(59, 130, 246, 0.3); border: 2px dashed #3b82f6; border-radius: 4px; margin-right: 12px; flex-shrink: 0; box-sizing: border-box;"></div>
+                        <span class="text-sm">Selected</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div id='calendar'></div>
+            </div>
+
+            <!-- Suggested Time Slots -->
+            <div class="mt-6 bg-white rounded-xl p-6 shadow-lg">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Suggested Time Slots</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <button type="button" class="time-slot px-4 py-3 text-sm border-2 border-blue-200 text-blue-600 rounded-lg hover:bg-blue-50 transition">09:00</button>
+                    <button type="button" class="time-slot px-4 py-3 text-sm border-2 border-blue-200 text-blue-600 rounded-lg hover:bg-blue-50 transition">11:00</button>
+                    <button type="button" class="time-slot px-4 py-3 text-sm border-2 border-blue-200 text-blue-600 rounded-lg hover:bg-blue-50 transition">14:00</button>
+                    <button type="button" class="time-slot px-4 py-3 text-sm border-2 border-blue-200 text-blue-600 rounded-lg hover:bg-blue-50 transition">16:00</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl shadow-lg">
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-t-2xl">
+                    <h3 class="text-xl font-semibold flex items-center">
+                        <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/>
+                        </svg>
+                        Appointment Details
+                    </h3>
+                </div>
+                
+                <div class="p-6 space-y-6">
+                    <form method="post" id="appointmentForm">
+                        <!-- Patient Selection -->
+                        <div class="form-group">
+                            <label class="flex items-center text-sm font-semibold text-gray-700 mb-3">
+                                <svg class="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/>
+                                </svg>
+                                Select Patient
+                            </label>
+                            <select name="patientId" id="patientSelect" class="w-full p-3 border-2 border-gray-200 rounded-xl" required>
+                                <option value="">Choose a patient...</option>
+                                {% for patient in patients %}
+                                    <option value="{{ patient.id }}">
+                                        {{ patient.firstname }} {{ patient.lastname }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Subject -->
+                        <div class="form-group">
+                            <label class="flex items-center text-sm font-semibold text-gray-700 mb-3">
+                                <svg class="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                Consultation Subject
+                            </label>
+                            <input type="text" name="subject" id="subjectInput" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all" placeholder="e.g. Dermatological follow-up" required>
+                        </div>
+
+                        <!-- Meeting Link -->
+                        <div class="form-group">
+                            <label class="flex items-center text-sm font-semibold text-gray-700 mb-3">
+                                <svg class="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                                Video Call Link
+                            </label>
+                            <input type="url" name="meetingLink" id="meetingLinkInput" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all" placeholder="https://meet.google.com/..." required>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="form-group">
+                            <label class="flex items-center text-sm font-semibold text-gray-700 mb-3">
+                                <svg class="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                                </svg>
+                                Additional Notes
+                            </label>
+                            <textarea name="notes" id="notesInput" rows="4" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all resize-none" placeholder="Specific notes for this consultation..."></textarea>
+                        </div>
+
+                        <!-- Date/Time Display -->
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <svg class="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                </svg>
+                                <span class="font-semibold text-gray-700">Selected Appointment:</span>
+                            </div>
+                            <div id="selectedDateTime" class="text-blue-600 font-medium">No date selected</div>
+                            <input type="hidden" name="scheduledAt" id="scheduledAtInput">
+                        </div>
+
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="token" value="{{ csrf_token('appointment_form') }}">
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col space-y-3 pt-4">
+                            <button type="submit" id="scheduleButton" disabled class="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white py-4 px-6 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Schedule Consultation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales/fr.js'></script>
+    
+    <script>
+       document.addEventListener('DOMContentLoaded', function() {
+    let selectedDateTime = null;
+    const calendarEl = document.getElementById('calendar');
+    const form = document.getElementById('appointmentForm');
+    const scheduledAtInput = document.getElementById('scheduledAtInput');
+    
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        locale: 'fr',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        selectable: true,
+        selectAllow: function(selectInfo) {
+            // Empêche la sélection des dates passées
+            const now = new Date();
+            now.setHours(0, 0, 0, 0); // Comparaison sans l'heure
+            return selectInfo.start >= now;
+        },
+        select: function(info) {
+            selectedDateTime = info.start;
+            scheduledAtInput.value = info.start.toISOString();
+            document.getElementById('selectedDateTime').textContent = 
+                info.start.toLocaleString('fr-FR', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            document.getElementById('scheduleButton').disabled = false;
+        },
+        events: {{ appointmentsJson|raw }},
+        eventColor: '#10b981',
+        height: 'auto',
+        contentHeight: 'auto',
+        aspectRatio: 1.8,
+        eventDidMount: function(info) {
+            // Style différent pour les événements passés
+            if (info.event.start < new Date()) {
+                info.el.classList.add('past-event');
+            }
+        },
+        dayCellDidMount: function(info) {
+            // Style différent pour les jours passés
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            if (info.date < now) {
+                info.el.classList.add('fc-day-past');
+            }
+        }
+    });
+
+    calendar.render();
+
+    // Gestion des créneaux suggérés
+    document.querySelectorAll('.time-slot').forEach(button => {
+        button.addEventListener('click', function() {
+            const timeText = this.textContent.trim();
+            const today = new Date();
+            const selectedDate = new Date(today);
+            
+            const [hours] = timeText.split(':').map(Number);
+            if (today.getHours() >= hours) {
+                selectedDate.setDate(selectedDate.getDate() + 1);
+            }
+            
+            selectedDate.setHours(hours, 0, 0, 0);
+            
+            calendar.gotoDate(selectedDate);
+            calendar.select(selectedDate, new Date(selectedDate.getTime() + 60 * 60 * 1000));
+            
+            document.querySelectorAll('.time-slot').forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'font-bold');
+            });
+            this.classList.add('bg-blue-100', 'font-bold');
+        });
+    });
+
+    // Gestion de la soumission du formulaire
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!selectedDateTime) {
+            alert("Veuillez sélectionner une date et heure");
+            return;
+        }
+
+        // Soumission standard du formulaire
+        form.submit();
+    });
+});
+    </script>
+{% endblock %}

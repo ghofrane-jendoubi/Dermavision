@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  
+  <title>{% block title %}Doctor Dashboard - DermaVision{% endblock %}</title>
+    <link rel="icon" href="{{ absolute_url(asset('images/Group 27.png')) }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ absolute_url(asset('images/Group 27.png')) }}">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <style>
+    :root {
+      --main-color: #1e3a8a; /* Dark Blue */
+      --secondary-color: #3b82f6; /* Medium Blue */
+      --accent-color: #60a5fa; /* Light Blue */
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    }
+    
+    .card-hover {
+      transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .icon-bg {
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<div class="flex min-h-screen">
+
+  <!-- Sidebar -->
+  <aside class="w-64 gradient-bg text-white p-6 shadow-xl">
+    <div class="flex items-center mb-8">
+      <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center mr-3">
+        <svg class="w-6 h-6 text-blue-900" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M10 2L3 7v11a2 2 0 002 2h10a2 2 0 002-2V7l-7-5z"/>
+          <path d="M9 14a1 1 0 100-2 1 1 0 000 2z"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold">DermaVision</h2>
+    </div>
+    
+    {% set currentRoute = app.request.attributes.get('_route') %}
+
+    <nav class="flex flex-col space-y-2">
+      <a href="{{ path('medecin_dashboard') }}" class="{{ currentRoute == 'medecin_dashboard' ? 'bg-white bg-opacity-20' : 'hover:bg-white hover:bg-opacity-20' }} text-white rounded-lg px-4 py-3 transition flex items-center">
+        <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+        </svg>
+        Dashboard
+      </a>
+
+      <!-- Educational Content -->
+      <a href="{{ path('doctor_education_index') }}" class="{{ currentRoute starts with 'doctor_education' ? 'bg-white bg-opacity-20' : 'hover:bg-white hover:bg-opacity-20' }} text-white rounded-lg px-4 py-3 transition flex items-center">
+        <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2a10 10 0 100 20 10 10 0 000-20zM8 12l2 2 4-4-1.5-1.5L10 11l-1-1-1 1z"/>
+        </svg>
+        Educational Content
+      </a>
+
+      <a href="{{ path('medecin_consultations') }}" class="{{ currentRoute == 'medecin_consultations' ? 'bg-white bg-opacity-20' : 'hover:bg-white hover:bg-opacity-20' }} text-white rounded-lg px-4 py-3 transition flex items-center">
+        <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Diagnostics
+      </a>
+      <a href="{{ path('medecin_calendrier') }}" class="{{ currentRoute == 'medecin_calendrier' ? 'bg-white bg-opacity-20' : 'hover:bg-white hover:bg-opacity-20' }} text-white rounded-lg px-4 py-3 transition flex items-center">
+        <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z"/>
+          <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/>
+        </svg>
+        Consultations
+      </a>
+      
+      <a href="{{ path('medecin_online_visits') }}" class="{{ currentRoute == 'medecin_online_visits' ? 'bg-white bg-opacity-20' : 'hover:bg-white hover:bg-opacity-20' }} text-white rounded-lg px-4 py-3 transition flex items-center">
+        <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z"/>
+        </svg>
+        Patients
+      </a>
+      <a href="#" class="hover:bg-white hover:bg-opacity-20 text-white rounded-lg px-4 py-3 transition flex items-center">
+        <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z"/>
+        </svg>
+        Profile
+      </a>
+      <form method="post" action="{{ path('app_logout') }}" class="mt-4">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+    <button type="submit" 
+            class="w-full text-left flex items-center gap-3 px-4 py-3 rounded-lg 
+                   hover:bg-white hover:bg-opacity-20 text-white transition font-semibold
+                   focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2
+                   focus:ring-offset-blue-800">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M17 16l4-4m0 0l-4-4m4 4H7"></path>
+            <path d="M7 16v-1a4 4 0 014-4h6"></path>
+            <path d="M7 8v8"></path>
+        </svg>
+        Logout
+    </button>
+</form>
+
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-8">
+    {% block body %}{% endblock %}
+  </main>
+
+</div>
+{% block javascripts %}{% endblock %} 
+</body>
+</html>

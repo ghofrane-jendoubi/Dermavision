@@ -1,0 +1,256 @@
+{% extends 'doctor/base.html.twig' %}
+
+{% block title %}Edit Content: {{ content.title }} - DermaVision{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div class="container mx-auto p-6">
+        <!-- Header Section -->
+        <div class="mb-8">
+            <div class="flex items-center gap-4 mb-4">
+                <a href="{{ path('doctor_education_index') }}" 
+                   class="bg-white p-3 rounded-full shadow-lg border border-blue-200 hover:bg-blue-50 transition-all transform hover:scale-105">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                </a>
+                <div>
+                    <h1 class="text-4xl font-bold text-blue-900">✏️ Edit Content</h1>
+                    <p class="text-blue-600 text-lg">Update your educational resource</p>
+                </div>
+            </div>
+            
+            <!-- Current Content Info -->
+            <div class="bg-white rounded-xl shadow-md border border-blue-100 p-4 max-w-2xl">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-100 p-2 rounded-lg">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-blue-900">Current content:</h3>
+                        <p class="text-blue-700 font-medium">{{ content.title }}</p>
+                        <p class="text-sm text-blue-500">Created on {{ content.createdAt|date('d/m/Y at H:i') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Form Container -->
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl border border-blue-100 overflow-hidden">
+                <!-- Form Header -->
+                <div class="bg-gradient-to-r from-yellow-500 to-orange-600 p-6">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-white bg-opacity-20 p-3 rounded-full">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-white">Content Editing</h2>
+                            <p class="text-yellow-100">Modify your educational resource information</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Content -->
+                <div class="p-8">
+                    {{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
+
+                    <!-- Title Field -->
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-blue-900 mb-3 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.99 1.99 0 013 12V7a2 2 0 012-2z"></path>
+                            </svg>
+                            Content Title
+                        </label>
+                        {{ form_widget(form.title, {
+                            'attr': {
+                                'class': 'w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 transition-all duration-200 bg-blue-50 focus:bg-white text-blue-900 placeholder-blue-400',
+                                'placeholder': 'e.g., Skin lesion diagnosis...'
+                            }
+                        }) }}
+                        {{ form_errors(form.title) }}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-blue-900 mb-3 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path>
+                            </svg>
+                            Description
+                        </label>
+                        {{ form_widget(form.description, {
+                            'attr': {
+                                'class': 'w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 transition-all duration-200 bg-blue-50 focus:bg-white text-blue-900 placeholder-blue-400 resize-none',
+                                'rows': '4',
+                                'placeholder': 'Briefly describe the content of this educational resource...'
+                            }
+                        }) }}
+                        {{ form_errors(form.description) }}
+                    </div>
+
+                    <!-- Type -->
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-blue-900 mb-3 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                            Content Type
+                        </label>
+                        {{ form_widget(form.type, {
+                            'attr': {
+                                'class': 'w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 transition-all duration-200 bg-blue-50 focus:bg-white text-blue-900 appearance-none cursor-pointer'
+                            }
+                        }) }}
+                        {{ form_errors(form.type) }}
+                    </div>
+
+                    <!-- Path -->
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-blue-900 mb-3 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                            </svg>
+                            Link or file path
+                        </label>
+                        {{ form_widget(form.path, {
+                            'attr': {
+                                'class': 'w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 transition-all duration-200 bg-blue-50 focus:bg-white text-blue-900 placeholder-blue-400',
+                                'placeholder': 'YouTube URL or file path...'
+                            }
+                        }) }}
+                        {{ form_errors(form.path) }}
+                    </div>
+
+                    <!-- File Upload -->
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-blue-900 mb-3 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            Replace file (optional)
+                        </label>
+                        <div class="border-2 border-dashed border-yellow-300 rounded-xl p-6 bg-yellow-50 hover:bg-yellow-100 transition-colors">
+                            {{ form_widget(form.file, {
+                                'attr': {
+                                    'class': 'w-full text-blue-700 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-600 file:text-white hover:file:bg-yellow-700 file:cursor-pointer cursor-pointer'
+                                }
+                            }) }}
+                            <p class="text-sm text-yellow-700 mt-2">
+                                <span class="font-medium">⚠️ Note:</span> Uploading a new file will permanently replace the existing one.
+                            </p>
+                            <p class="text-sm text-yellow-600 mt-1">Supported formats: PDF, MP4, AVI, MOV (Max: 50MB)</p>
+                        </div>
+                        {{ form_errors(form.file) }}
+                    </div>
+
+                    {% if content.path %}
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-blue-100 p-2 rounded-lg">
+                                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h10a2 2 0 012 2v14a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-blue-900">Current file:</h4>
+                                    <p class="text-blue-700 text-sm font-mono">{{ content.path }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Buttons -->
+                    <div class="flex items-center justify-between pt-6 border-t border-blue-100">
+                        <a href="{{ path('doctor_education_index') }}" 
+                           class="flex items-center gap-2 px-6 py-3 text-blue-600 hover:text-blue-800 font-semibold rounded-xl hover:bg-blue-50 transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Cancel changes
+                        </a>
+                        <button type="submit" 
+                                class="bg-gradient-to-r from-yellow-600 to-orange-600 text-white px-8 py-3 rounded-xl shadow-lg hover:from-yellow-700 hover:to-orange-700 transform hover:scale-105 transition-all duration-200 flex items-center gap-2 font-semibold">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Update content
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+
+            <!-- Warning -->
+            <div class="mt-8 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-2xl shadow-lg border border-yellow-200 p-6">
+                <div class="flex items-start gap-4">
+                    <div class="bg-yellow-100 p-3 rounded-full shrink-0">
+                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.694-.833-2.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-yellow-800 mb-2">⚠️ Important Notes</h3>
+                        <ul class="text-yellow-700 space-y-2 text-sm">
+                            <li class="flex items-start gap-2">
+                                <span class="text-yellow-500 mt-0.5">•</span>
+                                <span><strong>Existing file:</strong> Uploading a new one will replace it permanently</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-yellow-500 mt-0.5">•</span>
+                                <span><strong>Content type:</strong> Make sure it matches the actual content</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-yellow-500 mt-0.5">•</span>
+                                <span><strong>YouTube link:</strong> Ensure the URL is correct before saving</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-yellow-500 mt-0.5">•</span>
+                                <span><strong>User impact:</strong> Changes will be immediately visible</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input[type="file"]::file-selector-button {
+        border: none;
+        background: linear-gradient(to right, #d97706, #ea580c);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 9999px;
+        font-weight: 600;
+        margin-right: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: linear-gradient(to right, #b45309, #c2410c);
+        transform: scale(1.05);
+    }
+
+    .form-error {
+        color: #dc2626;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+    }
+</style>
+{% endblock %}

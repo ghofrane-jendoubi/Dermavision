@@ -1,0 +1,63 @@
+{% extends 'doctor/base.html.twig' %}
+
+{% block title %}Consultations - DermaVision{% endblock %}
+
+{% block body %}
+<div class="flex h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+  <!-- Sidebar - Patient List -->
+  <div class="w-80 bg-gradient-to-b from-blue-900 to-blue-800 text-white shadow-xl">
+    <div class="p-6 border-b border-blue-700">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-white bg-opacity-20 rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold">Consultations</h2>
+          <p class="text-blue-200 text-sm">{{ consultations|length }} patient(s)</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="overflow-y-auto" style="height: calc(100vh - 120px);">
+      {% for c in consultations %}
+        <a href="{{ path('medecin_consultation_detail', { id: c.id }) }}" class="block px-4 py-3 hover:bg-blue-700 transition-colors duration-200 {% if app.request.get('_route') == 'medecin_consultation_detail' and app.request.get('id') == c.id %}bg-blue-700 border-l-4 border-white{% endif %}">
+          <div class="flex items-center space-x-3">
+            <div class="relative">
+              <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-medium text-white">
+                {{ c.patient.firstname|first|upper }}{{ c.patient.lastname|first|upper }}
+              </div>
+              {% if c.id in unreadMessages %}
+                <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-blue-800"></span>
+              {% endif %}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-center">
+                <h3 class="font-medium text-white truncate">
+                  {{ c.patient.firstname }} {{ c.patient.lastname }}
+                </h3>
+                {% if c.id in unreadMessages %}
+                  <span class="text-xs bg-red-500 text-white px-1.5 py-0.5 rounded-full">New</span>
+                {% endif %}
+              </div>
+              <p class="text-blue-200 text-xs truncate mt-1">
+                {% set last = c.getMessages()|last %}
+                {{ last ? last.content|slice(0, 35) ~ (last.content|length > 35 ? '...' : '') : 'No messages yet' }}
+              </p>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right side empty -->
+  <div class="flex-1 bg-gray-50 flex items-center justify-center">
+    <div class="text-center text-gray-500">
+      <i class="fas fa-comments text-5xl mb-4"></i>
+      <p class="text-lg">Select a patient to start the conversation</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

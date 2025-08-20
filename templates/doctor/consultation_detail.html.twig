@@ -1,0 +1,419 @@
+{% extends 'doctor/base.html.twig' %}
+
+{% block body %}
+<div class="flex h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+  <!-- Sidebar - Patient List -->
+  <div class="w-80 bg-gradient-to-b from-blue-900 to-blue-800 text-white shadow-xl">
+    <div class="p-6 border-b border-blue-700">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-white bg-opacity-20 rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold">Consultations</h2>
+          <p class="text-blue-200 text-sm">{{ consultations|length }} patient(s)</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="overflow-y-auto" style="height: calc(100vh - 120px);">
+      {% for c in consultations %}
+        <a href="{{ path('medecin_consultation_detail', { id: c.id }) }}" class="block px-4 py-3 hover:bg-blue-700 transition-colors duration-200 {% if c.id == consultation.id %}bg-blue-700 border-l-4 border-white{% endif %}">
+          <div class="flex items-center space-x-3">
+            <div class="relative">
+              <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-medium text-white">
+                {{ c.patient.firstname|first|upper }}{{ c.patient.lastname|first|upper }}
+              </div>
+              {% if c.id in unreadMessages %}
+                <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-blue-800"></span>
+              {% endif %}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-center">
+                <h3 class="font-medium text-white truncate">
+                  {{ c.patient.firstname }} {{ c.patient.lastname }}
+                </h3>
+                {% if c.id in unreadMessages %}
+                  <span class="text-xs bg-red-500 text-white px-1.5 py-0.5 rounded-full">New</span>
+                {% endif %}
+              </div>
+              <p class="text-blue-200 text-xs truncate mt-1">
+                {% set last = c.getMessages()|last %}
+                {{ last ? last.content|slice(0, 30) ~ (last.content|length > 30 ? '...' : '') : 'Aucun message' }}
+              </p>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Main Chat Area -->
+  <div class="flex-1 flex flex-col bg-white shadow-inner">
+    <!-- Chat Header -->
+    <div class="bg-white border-b border-gray-200 px-6 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-4">
+          <div class="relative">
+            <div class="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
+              {{ consultation.patient.firstname|first|upper }}{{ consultation.patient.lastname|first|upper }}
+            </div>
+            <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></span>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-gray-800">
+              {{ consultation.patient.firstname }} {{ consultation.patient.lastname }}
+            </h2>
+            <div class="flex items-center space-x-3 text-sm text-gray-500 mt-1">
+              <span>ID: {{ consultation.patient.id }}</span>
+              <span>•</span>
+              <span>{{ consultation.createdAt|date('d/m/Y') }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex space-x-2">
+          <button class="p-2 text-gray-500 hover:text-blue-600 rounded-full hover:bg-gray-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </button>
+          <button class="p-2 text-gray-500 hover:text-blue-600 rounded-full hover:bg-gray-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div class="flex-1 overflow-y-auto p-6 bg-gray-50" style="height: calc(100vh - 180px);">
+      <div class="space-y-4">
+        {% for message in messages %}
+          <div class="flex {% if message.sender.email == app.user.email %}justify-end{% else %}justify-start{% endif %}">
+            {% if message.sender.email != app.user.email %}
+              <div class="flex max-w-3xl">
+                <div class="flex-shrink-0 mr-3">
+                  <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-bold">
+                    {{ message.sender.firstname|first|upper }}
+                  </div>
+                </div>
+                <div>
+                  <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                    <div class="text-gray-800">{{ message.content }}</div>
+                    {% if message.image %}
+                      <div class="mt-2">
+                        <img src="{{ asset('uploads/messages/' ~ message.image) }}" 
+                             class="rounded-lg cursor-pointer max-w-xs border border-gray-200 hover:shadow-md transition-shadow"
+                             onclick="openImageModal('{{ asset('uploads/messages/' ~ message.image) }}', '{{ message.image }}')">
+                      </div>
+                    {% endif %}
+                    <div class="text-xs text-gray-500 mt-2 text-right">
+                      {{ message.createdAt|date('H:i') }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              <div class="flex max-w-3xl">
+                <div>
+                  <div class="bg-blue-600 text-white p-4 rounded-lg shadow-md">
+                    <div>{{ message.content }}</div>
+                    {% if message.image %}
+                      <div class="mt-2">
+                        <img src="{{ asset('uploads/messages/' ~ message.image) }}" 
+                             class="rounded-lg cursor-pointer max-w-xs border border-blue-700 hover:shadow-md transition-shadow"
+                             onclick="openImageModal('{{ asset('uploads/messages/' ~ message.image) }}', '{{ message.image }}')">
+                      </div>
+                    {% endif %}
+                    <div class="text-xs text-blue-100 mt-2 text-right">
+                      {{ message.createdAt|date('H:i') }}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex-shrink-0 ml-3">
+                  <div class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-bold">
+                    Dr
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Message Input -->
+    <div class="bg-white border-t border-gray-200 p-4">
+      {{ form_start(form, {'attr': {'class': 'flex items-end space-x-3'}}) }}
+        <div class="flex-1 bg-gray-100 rounded-lg border border-gray-200 focus-within:border-blue-500 transition-colors">
+          {{ form_widget(form.content, {
+            'attr': {
+              'class': 'w-full bg-transparent focus:outline-none px-4 py-3 max-h-32 resize-none',
+              'rows': 1,
+              'placeholder': 'Écrivez votre message...'
+            }
+          }) }}
+        </div>
+        
+        <label for="{{ form.image.vars.id }}" class="p-3 text-gray-500 hover:text-blue-600 rounded-lg hover:bg-gray-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+          </svg>
+          {{ form_widget(form.image, {'attr': {'class': 'hidden'}}) }}
+        </label>
+        
+        <button type="submit" class="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+          </svg>
+        </button>
+      {{ form_end(form) }}
+    </div>
+  </div>
+</div>
+
+<!-- Image Analysis Modal -->
+<div id="imageModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden p-4">
+  <div class="bg-white rounded-xl w-full max-w-3xl mx-auto overflow-hidden shadow-2xl flex flex-col" style="max-height: 90vh;">
+    <div class="flex justify-between items-center bg-blue-600 text-white px-6 py-4">
+      <h3 class="text-xl font-bold">Image Analysis</h3>
+      <button onclick="closeImageModal()" class="text-white hover:text-blue-200">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="p-6 overflow-y-auto flex-1">
+      <div class="text-center mb-6">
+        <img id="modalImage" class="mx-auto rounded-lg max-h-[60vh] max-w-full border border-gray-200 object-contain" src="" alt="Analyzed image">
+      </div>
+      
+      <div class="text-center mb-6">
+        <button id="analyzeBtn" onclick="analyzeImage()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+          Analyze with AI
+        </button>
+      </div>
+      
+      <div id="iaResult" class="hidden bg-gray-50 p-6 rounded-lg border border-gray-200">
+        <!-- Results will be inserted here -->
+      </div>
+      
+      <div id="sendToPatientBtnContainer" class="mt-6 text-center hidden">
+        <button onclick="openSendAnalyseModal()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+          Send analysis to patient
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Send Analysis Modal -->
+<div id="sendAnalyseModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-xl w-full max-w-4xl overflow-hidden shadow-2xl">
+    <div class="flex justify-between items-center bg-green-600 text-white px-6 py-4">
+      <h3 class="text-xl font-bold">Envoyer l'analyse</h3>
+      <button onclick="closeSendAnalyseModal()" class="text-white hover:text-green-200">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="p-6">
+      <form id="sendAnalyseForm" onsubmit="return sendAnalyse(event)" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Infections cutanées</label>
+            <input type="text" id="editModel8Class" name="model_8_class" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Maladies cutanées</label>
+            <input type="text" id="editModel15Class" name="model_15_class" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+          </div>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Analyse médicale</label>
+          <textarea id="descriptionAnalyse" name="description" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Ordonnance <span class="text-red-500">*</span></label>
+          <textarea id="ordonnance" name="ordonnance" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required></textarea>
+        </div>
+        
+        <div class="flex justify-end space-x-3">
+          <button type="button" onclick="closeSendAnalyseModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
+            Annuler
+          </button>
+          <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+            Envoyer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // JavaScript functions remain the same as in your original code
+  let currentImageFilename = '';
+  let currentAnalysisData = null;
+
+  function openImageModal(src, filename) {
+    document.getElementById('modalImage').src = src;
+    document.getElementById('imageModal').classList.remove('hidden');
+    document.getElementById('iaResult').classList.add('hidden');
+    document.getElementById('sendToPatientBtnContainer').classList.add('hidden');
+    currentImageFilename = filename;
+    currentAnalysisData = null;
+  }
+
+  function closeImageModal() {
+    document.getElementById('imageModal').classList.add('hidden');
+  }
+
+  function analyzeImage() {
+    const resultDiv = document.getElementById('iaResult');
+    resultDiv.classList.remove('hidden');
+    resultDiv.innerHTML = `
+      <div class="flex justify-center items-center py-8">
+        <div class="animate-spin rounded-full h-8 w-8 border-4 border-gray-300 border-t-blue-600 mr-3"></div>
+        <span class="text-gray-700">Analyse en cours...</span>
+      </div>
+    `;
+    
+    fetch('{{ path('send_to_flask') }}', {
+      method: 'POST',
+      body: createFormData(currentImageFilename)
+    })
+    .then(response => response.json())
+    .then(data => {
+      currentAnalysisData = data;
+      resultDiv.innerHTML = `
+        <div class="space-y-4">
+          <h4 class="font-bold text-lg text-gray-800">Résultats de l'analyse</h4>
+          
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <h5 class="font-medium text-blue-800">Infections cutanées possibles</h5>
+            <p class="font-bold text-blue-900">${data.model_8.class}</p>
+            <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+              <div class="bg-blue-600 h-2 rounded-full" style="width: ${(data.model_8.confidence * 100).toFixed(0)}%"></div>
+            </div>
+            <p class="text-sm text-gray-600 mt-1">Confiance: ${(data.model_8.confidence * 100).toFixed(2)}%</p>
+          </div>
+          
+          <div class="bg-green-50 p-4 rounded-lg">
+            <h5 class="font-medium text-green-800">Maladies cutanées possibles</h5>
+            <p class="font-bold text-green-900">${data.model_15.class}</p>
+            <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+              <div class="bg-green-600 h-2 rounded-full" style="width: ${(data.model_15.confidence * 100).toFixed(0)}%"></div>
+            </div>
+            <p class="text-sm text-gray-600 mt-1">Confiance: ${(data.model_15.confidence * 100).toFixed(2)}%</p>
+          </div>
+        </div>
+      `;
+      document.getElementById('sendToPatientBtnContainer').classList.remove('hidden');
+    })
+    .catch(() => {
+      resultDiv.innerHTML = `<p class="text-red-500">L'analyse a échoué. Veuillez réessayer.</p>`;
+    });
+  }
+
+  function createFormData(filename) {
+    const formData = new FormData();
+    formData.append('image_filename', filename);
+    return formData;
+  }
+
+  function openSendAnalyseModal() {
+    if (!currentAnalysisData) return alert('Veuillez d\'abord analyser une image.');
+    
+    document.getElementById('sendAnalyseModal').classList.remove('hidden');
+    document.getElementById('editModel8Class').value = currentAnalysisData.model_8.class;
+    document.getElementById('editModel15Class').value = currentAnalysisData.model_15.class;
+    document.getElementById('descriptionAnalyse').value = '';
+    document.getElementById('ordonnance').value = '';
+  }
+
+  function closeSendAnalyseModal() {
+    document.getElementById('sendAnalyseModal').classList.add('hidden');
+  }
+
+  async function sendAnalyse(event) {
+    event.preventDefault();
+    
+    const ordonnance = document.getElementById('ordonnance').value.trim();
+    if (!ordonnance) {
+        alert('Veuillez remplir l\'ordonnance.');
+        return false;
+    }
+    
+    const payload = {
+        image_filename: currentImageFilename,
+        model_8_class: document.getElementById('editModel8Class').value.trim(),
+        model_15_class: document.getElementById('editModel15Class').value.trim(),
+        description: document.getElementById('descriptionAnalyse').value.trim(),
+        ordonnance: ordonnance,
+        consultation_id: {{ consultation.id }},
+        patient_id: {{ consultation.patient.id }}
+    };
+
+    try {
+        const response = await fetch('{{ path('send_analysis_to_patient') }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token('send_analysis') }}'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert('Analyse envoyée avec succès !');
+            closeSendAnalyseModal();
+            closeImageModal();
+            // Reload the page to show new messages
+            window.location.reload();
+        } else {
+            alert('Erreur lors de l\'envoi.');
+        }
+    } catch (error) {
+        alert('Erreur réseau. Veuillez réessayer.');
+    }
+    
+    return false;
+}
+
+  // Auto-scroll to bottom of chat
+  window.onload = function() {
+    const container = document.querySelector('.overflow-y-auto');
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  };
+</script>
+
+<style>
+  /* Custom scrollbar */
+  .overflow-y-auto::-webkit-scrollbar {
+    width: 6px;
+  }
+  .overflow-y-auto::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  .overflow-y-auto::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+  }
+  .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+</style>
+{% endblock %}

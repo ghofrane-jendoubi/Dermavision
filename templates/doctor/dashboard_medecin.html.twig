@@ -1,0 +1,199 @@
+{% extends 'doctor/base.html.twig' %}
+
+{% block title %}Doctor Dashboard - DermaVision{% endblock %}
+
+{% block body %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">Doctor Dashboard</h1>
+            <p class="text-gray-600 mt-2">Welcome back, Dr. {{ app.user.firstname }}</p>
+        </div>
+        <div class="flex items-center space-x-4">
+            <div class="text-sm text-gray-500">{{ "now"|date('l, F j, Y') }}</div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Next Appointment Card -->
+        <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500">
+            <h3 class="text-lg font-semibold mb-4">Next Appointment</h3>
+            {% if next_appointment %}
+                <p class="text-xl font-bold">{{ next_appointment.scheduledAt|date('d/m/Y H:i') }}</p>
+                <p class="text-gray-600 mt-2">
+                    With {{ next_appointment.patient.firstname }} {{ next_appointment.patient.lastname }}
+                </p>
+                {% if time_until_next %}
+                    <p class="mt-4 text-blue-600">
+                        In {{ time_until_next.d }}d {{ time_until_next.h }}h {{ time_until_next.i }}min
+                    </p>
+                {% endif %}
+            {% else %}
+                <p class="text-gray-500">No upcoming appointments</p>
+            {% endif %}
+        </div>
+
+        <!-- Today's Consultations Card -->
+        <div class="bg-white p-6 rounded-xl shadow-lg">
+            <h3 class="text-lg font-semibold mb-4">Today's Consultations</h3>
+            <p class="text-3xl font-bold">{{ today_consultations }}</p>
+        </div>
+
+        <!-- Unread Messages Card -->
+        <div class="bg-white p-6 rounded-xl shadow-lg">
+            <h3 class="text-lg font-semibold mb-4">Unread Messages</h3>
+            <p class="text-3xl font-bold">{{ unread_messages }}</p>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Online Visits Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-lg">
+            <h3 class="text-lg font-semibold mb-4">Online Visits (Last 7 Days)</h3>
+            <canvas id="visitsChart" height="250"></canvas>
+        </div>
+
+        <!-- Skin Infections Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-lg">
+            <h3 class="text-lg font-semibold mb-4">Detected Skin Infections</h3>
+            <canvas id="infectionsChart" height="250"></canvas>
+        </div>
+
+        <!-- Skin Diseases Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-lg">
+            <h3 class="text-lg font-semibold mb-4">Detected Skin Diseases</h3>
+            <canvas id="diseasesChart" height="250"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Visits Chart (Bar)
+    const visitsCtx = document.getElementById('visitsChart').getContext('2d');
+    new Chart(visitsCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ online_visits_stats.labels|json_encode|raw }},
+            datasets: [{
+                label: 'Online Visits',
+                data: {{ online_visits_stats.data|json_encode|raw }},
+                backgroundColor: '#3b82f6',
+                borderColor: '#1d4ed8',
+                borderWidth: 2,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.y + ' visit' + (context.parsed.y !== 1 ? 's' : '');
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+
+    // Skin Infections Chart (Doughnut)
+    const infectionsCtx = document.getElementById('infectionsChart').getContext('2d');
+    new Chart(infectionsCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                'Cellulitis', 
+                'Impetigo', 
+                'Athlete Foot', 
+                'Nail Fungus', 
+                'Ringworm', 
+                'Larva Migrans',
+                'Chickenpox',
+                'Shingles'
+            ],
+            datasets: [{
+                data: [12, 19, 8, 15, 12, 5, 7, 10],
+                backgroundColor: [
+                    '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', 
+                    '#9966FF', '#FF9F40', '#8AC24A', '#EA5F89'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        boxWidth: 12,
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.raw + '%';
+                        }
+                    }
+                }
+            },
+            cutout: '70%'
+        }
+    });
+
+    // Skin Diseases Chart (Doughnut)
+    const diseasesCtx = document.getElementById('diseasesChart').getContext('2d');
+    new Chart(diseasesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                'Acne', 'Actinic Keratosis', 'Basal Cell Carcinoma', 
+                'Chickenpox', 'Dermato Fibroma', 'Dyshidrotic Eczema',
+                'Melanoma', 'Nail Fungus', 'Nevus', 'Normal Skin',
+                'Pigmented Keratosis', 'Ringworm', 'Seborrheic Keratosis',
+                'Squamous Cell Carcinoma', 'Vascular Lesion'
+            ],
+            datasets: [{
+                data: [15, 8, 5, 7, 3, 9, 4, 12, 6, 10, 5, 8, 7, 4, 3],
+                backgroundColor: [
+                    '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+                    '#FF9F40', '#8AC24A', '#EA5F89', '#00ACC1', '#AB47BC',
+                    '#EC407A', '#26A69A', '#D4E157', '#FFA726', '#7E57C2'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        boxWidth: 12,
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.raw + '%';
+                        }
+                    }
+                }
+            },
+            cutout: '70%'
+        }
+    });
+});
+</script>
+{% endblock %}

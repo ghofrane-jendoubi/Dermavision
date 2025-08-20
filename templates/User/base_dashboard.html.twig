@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DermaVision - AI-Powered Dermatology Platform{% endblock %}</title>
+    <link rel="icon" href="{{ asset('images/Group 27.png') }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ asset('images/Group 27.png') }}">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --dark-blue: #1e40af;
+            --light-blue: #dbeafe;
+            --accent-blue: #3b82f6;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --light-bg: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            padding-top: 80px; /* Added for fixed navbar */
+        }
+
+        /* Header Styles */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+             z-index: 1000 !important;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-blue) !important;
+            text-decoration: none;
+        }
+
+        .navbar-nav .nav-link {
+            color: var(--text-dark) !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            transition: color 0.3s ease;
+            z-index: 10000 !important;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: var(--primary-blue) !important;
+        }
+
+        .nav_search-btn {
+            background: var(--primary-blue);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .nav_search-btn:hover {
+            background: var(--dark-blue);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--text-dark);
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+
+        .footer h5 {
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary-blue);
+        }
+
+        .footer p, .footer li {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 0.5rem;
+        }
+
+        .footer ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: var(--primary-blue);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.5rem;
+            }
+            body {
+                padding-top: 70px;
+            }
+        }
+
+        /* Notification Styles */
+        .badge-notification {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 0.6rem;
+        }
+
+        /* Payment Container Styles */
+        .payment-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--text-dark);
+        }
+
+        .payment-icon {
+            color: var(--primary-blue);
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .nav-settings-btn {
+    background: var(--primary-blue);
+    border: none;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    text-decoration: none;
+}
+
+.nav-settings-btn:hover {
+    background: var(--dark-blue);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.nav-settings-btn i {
+    font-size: 1.1rem;
+}
+
+        .payment-details {
+            background: var(--light-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .StripeElement {
+            height: 40px;
+            padding: 10px 12px;
+            width: 100%;
+            color: #32325d;
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .StripeElement--focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 1px var(--primary-blue);
+        }
+
+        .StripeElement--invalid {
+            border-color: #ef4444;
+        }
+
+        #card-errors {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin: -0.5rem 0 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn-payment {
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .btn-payment:hover {
+            background-color: var(--dark-blue);
+            transform: translateY(-2px);
+        }
+
+        .btn-payment:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-warning {
+            background-color: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+        }
+
+        .alert-info {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+    </style>
+    
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+    {% if is_granted('ROLE_PATIENT') %}
+        <!-- Patient Navbar -->
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" href="{{ path('patient_dashboard') }}"><img src="{{ asset('images/Group 26.png') }}" alt="DermaVision Logo" style="height: 40px; margin-right: 10px;">DermaVision</a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('patient_dashboard') }}">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('patient_education_index') }}">Health Resources</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('consultation') }}">Consultations</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('patient_consultations') }}">online Visits</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_shop') }}">Marketplace</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_chat') }}">DermaBot</a>
+                        </li>
+                    </ul>
+                    
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_cart') }}">
+                                <i class="fas fa-shopping-cart"></i>
+                            </a>
+                        </li>
+                        
+                       
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle position-relative" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown">
+        <i class="fas fa-bell"></i>
+        {% if app.user and app.user.notifications is defined %}
+            {% set unreadCount = app.user.notifications|filter(n => not n.isRead)|length %}
+            {% if unreadCount > 0 %}
+                <span class="badge bg-danger badge-notification">{{ unreadCount }}</span>
+            {% endif %}
+        {% endif %}
+    </a>
+    <div class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown">
+        {% if app.user and app.user.notifications is defined and app.user.notifications|length > 0 %}
+            {% for notification in app.user.notifications|slice(0, 5) %}
+                <a class="dropdown-item d-flex flex-column" 
+                   href="#" 
+                   data-bs-toggle="modal" 
+                   data-bs-target="#notificationModal{{ notification.id }}"
+                   onclick="markAsRead({{ notification.id }})">
+                    <small class="text-muted">{{ notification.createdAt|date('m/d/Y H:i') }}</small>
+                    <span>{{ notification.content|striptags|slice(0, 50) }}{% if notification.content|length > 50 %}...{% endif %}</span>
+                </a>
+            {% endfor %}
+        {% else %}
+            <span class="dropdown-item text-muted">No notifications</span>
+        {% endif %}
+    </div>
+</li>
+                        
+                        <li class="nav-item">
+                            <form method="post" action="{{ path('app_logout') }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                <button type="submit" class="nav-link btn btn-link">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                    
+                    <a href="{{ path('app_profile_edit') }}" class="nav-settings-btn ms-3" title="Profile Settings">
+                <i class="fas fa-cog"></i>
+            </a>
+                </div>
+            </div>
+        </nav>
+
+        {# Notification Modals #}
+{% if app.user %}
+    {% for notification in app.user.notifications|slice(0, 5) %}
+    <div class="modal fade" id="notificationModal{{ notification.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        {% if notification.onlineVisit is not null %}
+                            Consultation Details
+                        {% else %}
+                            Notification
+                        {% endif %}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {% if notification.onlineVisit is not null %}
+                        <p><strong>Date:</strong> {{ notification.onlineVisit.scheduledAt|date('m/d/Y H:i') }}</p>
+                        <p><strong>Subject:</strong> {{ notification.onlineVisit.subject }}</p>
+                        {% if notification.onlineVisit.note %}
+                            <p><strong>Notes:</strong> {{ notification.onlineVisit.note }}</p>
+                        {% endif %}
+                        
+                        <div class="mt-4">
+                            {% if notification.onlineVisit.isPaid %}
+                                <p class="text-success mb-3">
+                                    <i class="fas fa-check-circle"></i> Consultation paid
+                                </p>
+                                <p><strong>Meeting Link:</strong></p>
+                                <a href="{{ notification.onlineVisit.meetingLink }}" 
+                                   class="btn btn-primary" 
+                                   target="_blank">
+                                    <i class="fas fa-video"></i> Join Consultation
+                                </a>
+                            {% else %}
+                                {% if notification.onlineVisit.scheduledAt < date() %}
+                                    <div class="alert alert-warning">
+                                        <p class="mb-0">
+                                            <i class="fas fa-exclamation-circle"></i> 
+                                            This consultation date has passed. Payment is no longer available.
+                                        </p>
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-warning">
+                                        <p class="mb-3">
+                                            <i class="fas fa-exclamation-circle"></i> 
+                                            You need to pay to access this consultation
+                                        </p>
+                                        <a href="{{ path('payment_consultation', {'id': notification.onlineVisit.id}) }}" 
+                                           class="btn btn-success">
+                                            <i class="fas fa-credit-card"></i> Pay Now
+                                        </a>
+                                    </div>
+                                    <div class="alert alert-info mt-3">
+                                        <p><strong>Price:</strong> 50.00 TND</p>
+                                        <p>After payment, you'll be able to access the consultation link here.</p>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        {{ notification.content|raw }}
+                    {% endif %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% endif %}
+    {% else %}
+        <!-- Guest Navbar -->
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" href="{{ path('app_home') }}">DermaVision</a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_home') }}">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Services</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Doctors</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_shop') }}">Marketplace</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_contact') }}">Contact</a>
+                        </li>
+                    </ul>
+               
+                </div>
+            </div>
+        </nav>
+    {% endif %}
+
+    {% block body %}{% endblock %}
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5>About DermaVision</h5>
+                    <p>Your trusted AI-powered dermatology platform connecting patients with certified dermatologists for comprehensive skin care solutions.</p>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5>Services</h5>
+                    <ul>
+                        <li><a href="#">AI Analysis</a></li>
+                        <li><a href="{{ path('consultation') }}">Consultations</a></li>
+                        <li><a href="{{ path('app_shop') }}">Marketplace</a></li>
+                        <li><a href="{{ path('patient_education_index') }}">Education</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5>Support</h5>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5>Contact Information</h5>
+                    <p><i class="fas fa-envelope me-2"></i> info@dermavision.com</p>
+                    <p><i class="fas fa-phone me-2"></i> +216 22 051 197</p>
+                    <p><i class="fas fa-map-marker-alt me-2"></i> Tunis, Tunisia</p>
+                </div>
+            </div>
+            
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 2rem 0 1rem;">
+            
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2025 DermaVision. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    // Animation on scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const fadeElements = document.querySelectorAll('.fade-in-up');
+        
+        function checkVisibility() {
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementBottom = element.getBoundingClientRect().bottom;
+                const viewportHeight = window.innerHeight;
+                
+                if (elementTop < viewportHeight && elementBottom > 0) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+        
+        // Check on initial load
+        checkVisibility();
+        
+        // Check on scroll
+        window.addEventListener('scroll', checkVisibility);
+        
+        // Auto-show signin modal if there's an error
+        {% if app.session is defined and app.session.flashbag.has('error') %}
+            var signinModal = new bootstrap.Modal(document.getElementById('signinModal'));
+            signinModal.show();
+        {% endif %}
+    });
+
+    {% if is_granted('ROLE_PATIENT') %}
+    function markAsRead(notificationId) {
+        fetch('/notification/read/' + notificationId, {
+            method: 'POST',
+            headers: { 
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            const badge = document.querySelector('#notificationDropdown .badge');
+            if (data.unreadCount > 0) {
+                badge.textContent = data.unreadCount;
+            } else {
+                badge.remove();
+            }
+        });
+    }
+    {% endif %}
+    </script>
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,396 @@
+{% extends 'User/base_dashboard.html.twig' %}
+
+{% block title %}Edit Profile - DermaVision{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .profile-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .profile-card {
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            padding: 1.75rem 2rem;
+            color: white;
+        }
+        
+        .card-title {
+            font-weight: 600;
+            font-size: 1.5rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title i {
+            margin-right: 12px;
+            font-size: 1.25em;
+        }
+        
+        .form-section {
+            padding: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.75rem;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .form-control {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+            height: auto;
+            font-size: 0.95rem;
+        }
+        
+        .form-control:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+        
+        .action-buttons {
+            border-top: 1px solid #f3f4f6;
+            padding: 1.75rem 2rem;
+            background: #f9fafb;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .btn {
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border: none;
+            color: white;
+            min-width: 180px;
+        }
+        
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+        
+        .btn-delete {
+            background: white;
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            min-width: 180px;
+        }
+        
+        .btn-delete:hover {
+            background: #ef4444;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+        }
+        
+        /* Styles spécifiques pour les champs mot de passe */
+        .password-field-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .password-note {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .password-note i {
+            margin-right: 6px;
+            color: #3b82f6;
+        }
+        
+        .password-strength {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            background: #10b981;
+            transition: width 0.3s ease;
+        }
+        
+        .password-requirements {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+        
+        .password-match-feedback {
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        
+        .password-match-feedback.valid {
+            color: #10b981;
+            display: block;
+        }
+        
+        .password-match-feedback.invalid {
+            color: #ef4444;
+            display: block;
+        }
+        
+        /* Modal styles */
+        .modal-content {
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-header {
+            border-bottom: none;
+            padding: 1.5rem 1.5rem 0;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+            color: #4b5563;
+        }
+        
+        .modal-footer {
+            border-top: none;
+            padding: 0 1.5rem 1.5rem;
+            justify-content: space-between;
+        }
+        
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #374151;
+            border: none;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border: none;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-card {
+                border-radius: 12px;
+            }
+            
+            .card-header {
+                padding: 1.25rem;
+            }
+            
+            .form-section {
+                padding: 1.5rem;
+            }
+            
+            .action-buttons {
+                padding: 1.25rem;
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="profile-container">
+        <div class="card profile-card">
+            <div class="card-header">
+                <h1 class="card-title">
+                    <i class="fas fa-user-edit"></i>Profile Settings
+                </h1>
+            </div>
+            
+            <div class="form-section">
+                {{ form_start(profileForm) }}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            {{ form_label(profileForm.firstname) }}
+                            {{ form_widget(profileForm.firstname, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            {{ form_label(profileForm.lastname) }}
+                            {{ form_widget(profileForm.lastname, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    {{ form_label(profileForm.email) }}
+                    {{ form_widget(profileForm.email, {'attr': {'class': 'form-control'}}) }}
+                </div>
+                
+                <div class="form-group">
+                    {{ form_label(profileForm.phone) }}
+                    {{ form_widget(profileForm.phone, {'attr': {'class': 'form-control'}}) }}
+                </div>
+                
+                <div class="form-group password-field-group">
+                    {{ form_label(profileForm.plainPassword.first) }}
+                    {{ form_widget(profileForm.plainPassword.first, {
+                        'attr': {
+                            'class': 'form-control password-input',
+                            'placeholder': 'New password',
+                            'autocomplete': 'new-password'
+                        }
+                    }) }}
+                    <div class="password-strength">
+                        <div class="password-strength-bar"></div>
+                    </div>
+                    <div class="password-requirements">
+                        Minimum 8 characters, with at least one uppercase, one lowercase, and one number
+                    </div>
+                </div>
+                
+                <div class="form-group password-field-group">
+                    {{ form_label(profileForm.plainPassword.second) }}
+                    {{ form_widget(profileForm.plainPassword.second, {
+                        'attr': {
+                            'class': 'form-control password-confirm',
+                            'placeholder': 'Repeat new password',
+                            'autocomplete': 'new-password'
+                        }
+                    }) }}
+                    <div class="password-match-feedback"></div>
+                    <small class="password-note">
+                        <i class="fas fa-info-circle"></i> Leave blank to keep current password
+                    </small>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button type="submit" class="btn btn-save">
+                    <i class="fas fa-save me-2"></i> Update Profile
+                </button>
+                
+                <button type="button" class="btn btn-delete" data-bs-toggle="modal" data-bs-target="#deleteProfileModal">
+                    <i class="fas fa-trash-alt me-2"></i> Delete Account
+                </button>
+            </div>
+            {{ form_end(profileForm) }}
+        </div>
+    </div>
+</div>
+
+<!-- Delete Profile Modal -->
+<div class="modal fade" id="deleteProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to permanently delete your account? This action cannot be undone.</p>
+                <p class="text-danger mb-0">All your data will be permanently removed from our systems.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{{ path('app_profile_delete') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete-profile') }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash-alt me-2"></i> Delete Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.querySelector('.password-input');
+    const passwordConfirm = document.querySelector('.password-confirm');
+    const strengthBar = document.querySelector('.password-strength-bar');
+    const matchFeedback = document.querySelector('.password-match-feedback');
+
+    if (passwordInput && passwordConfirm) {
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const strength = calculatePasswordStrength(password);
+            strengthBar.style.width = strength + '%';
+            strengthBar.style.backgroundColor = getStrengthColor(strength);
+            
+            checkPasswordMatch();
+        });
+
+        passwordConfirm.addEventListener('input', checkPasswordMatch);
+    }
+
+    function checkPasswordMatch() {
+        if (passwordInput.value && passwordConfirm.value) {
+            if (passwordInput.value === passwordConfirm.value) {
+                matchFeedback.textContent = 'Passwords match';
+                matchFeedback.classList.add('valid');
+                matchFeedback.classList.remove('invalid');
+            } else {
+                matchFeedback.textContent = 'Passwords do not match';
+                matchFeedback.classList.add('invalid');
+                matchFeedback.classList.remove('valid');
+            }
+        } else {
+            matchFeedback.textContent = '';
+            matchFeedback.classList.remove('valid', 'invalid');
+        }
+    }
+
+    function calculatePasswordStrength(password) {
+        let strength = 0;
+        if (password.length >= 8) strength += 25;
+        if (/[A-Z]/.test(password)) strength += 25;
+        if (/[0-9]/.test(password)) strength += 25;
+        if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+        return Math.min(strength, 100);
+    }
+
+    function getStrengthColor(strength) {
+        if (strength < 40) return '#ef4444';
+        if (strength < 70) return '#f59e0b';
+        return '#10b981';
+    }
+});
+</script>
+{% endblock %}
